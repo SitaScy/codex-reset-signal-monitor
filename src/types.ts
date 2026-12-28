@@ -116,6 +116,11 @@ export type AppConfig = {
   resendApiKey?: string;
   emailFrom?: string;
   emailTo: string[];
+  smtpEmailUser?: string;
+  smtpEmailPass?: string;
+  smtpEmailFrom?: string;
+  smtpHost: string;
+  smtpPort: number;
   twilioAccountSid?: string;
   twilioAuthToken?: string;
   twilioFrom?: string;

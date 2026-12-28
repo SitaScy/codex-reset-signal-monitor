@@ -1,5 +1,8 @@
 import { createHash, createHmac } from "node:crypto";
+import { spawn } from "node:child_process";
 import { appendFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 import type { AppConfig, PendingNotification, XPost } from "./types";
 import { formatTime, type ResetEvent } from "./events";
 
@@ -10,6 +13,7 @@ export type NotificationTarget = {
 };
 const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
+const smtpHelper = join(dirname(fileURLToPath(import.meta.url)), "../scripts/send-smtp.py");
 const escapeHtml = (value: string) =>
   value
     .replaceAll("&", "&amp;")
@@ -110,29 +114,78 @@ export function createTargets(
         "utf8",
       );
     });
-  for (const recipient of config.emailTo)
-    add("email", recipient, async (item) => {
-      await request(
-        "https://api.resend.com/emails",
-        {
-          from: config.emailFrom,
-          to: [recipient],
-          subject: `Reset Signal: @${config.username}`,
-          html: renderEmail(
-            item.post,
-            config.username,
-            config.keyword,
-            item.events,
-            config.timezone,
-          ),
-          text: renderText(item.post, item.events, config.timezone),
-        },
-        {
-          Authorization: `Bearer ${config.resendApiKey}`,
-          "Idempotency-Key": digest(`${item.key}:${recipient}`),
-        },
-      );
-    });
+  if (config.resendApiKey && config.emailFrom)
+    for (const recipient of config.emailTo)
+      add("email", recipient, async (item) => {
+        await request(
+          "https://api.resend.com/emails",
+          {
+            from: config.emailFrom,
+            to: [recipient],
+            subject: `Reset Signal: @${config.username}`,
+            html: renderEmail(
+              item.post,
+              config.username,
+              config.keyword,
+              item.events,
+              config.timezone,
+            ),
+            text: renderText(item.post, item.events, config.timezone),
+          },
+          {
+            Authorization: `Bearer ${config.resendApiKey}`,
+            "Idempotency-Key": digest(`${item.key}:${recipient}`),
+          },
+        );
+      });
+  if (config.smtpEmailUser && config.smtpEmailPass)
+    for (const recipient of config.emailTo)
+      add("smtp-email", recipient, async (item) => {
+        await new Promise<void>((resolve, reject) => {
+          const child = spawn(process.env.PYTHON_BIN || "python3", [smtpHelper], {
+            env: {
+              ...process.env,
+              SMTP_EMAIL_USER: config.smtpEmailUser,
+              SMTP_EMAIL_PASS: config.smtpEmailPass,
+              SMTP_EMAIL_FROM: config.smtpEmailFrom || config.smtpEmailUser,
+              SMTP_HOST: config.smtpHost,
+              SMTP_PORT: String(config.smtpPort),
+            },
+            stdio: ["pipe", "ignore", "ignore"],
+          });
+          let settled = false;
+          const fail = (error: Error) => {
+            if (!settled) {
+              settled = true;
+              reject(error);
+            }
+          };
+          child.once("error", fail);
+          child.once("exit", (code) => {
+            if (code === 0) {
+              settled = true;
+              resolve();
+            } else {
+              fail(new Error("SMTP notification failed"));
+            }
+          });
+          child.stdin.end(
+            JSON.stringify({
+              to: recipient,
+              subject: `Reset Signal: @${config.username}`,
+              text: renderText(item.post, item.events, config.timezone),
+              html: renderEmail(
+                item.post,
+                config.username,
+                config.keyword,
+                item.events,
+                config.timezone,
+              ),
+              message_id: `codex-reset-${digest(`${item.key}:${recipient}`).slice(0, 32)}`,
+            }),
+          );
+        });
+      });
   for (const recipient of config.smsTo)
     add("sms", recipient, async (item) => {
       const text = renderText(item.post, item.events, config.timezone);

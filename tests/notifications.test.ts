@@ -109,6 +109,18 @@ describe("bot transports", () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+  it("uses SMTP without creating an incomplete Resend target", () => {
+    const config = loadConfig({
+      SMTP_EMAIL_USER: "smtp-user",
+      SMTP_EMAIL_PASS: "smtp-pass",
+      SMTP_EMAIL_FROM: "smtp-user",
+      EMAIL_TO: "recipient@example.com",
+    });
+    expect(validateConfig(config)).toEqual([]);
+    expect(createTargets(config).map((target) => target.channel)).toEqual([
+      "smtp-email",
+    ]);
+  });
   it("validates bot-only configuration, timezones and endpoints", () => {
     const config = loadConfig({
       X_BEARER_TOKEN: "token",

@@ -43,6 +43,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     resendApiKey: env.RESEND_API_KEY?.trim(),
     emailFrom: env.EMAIL_FROM?.trim(),
     emailTo: splitList(env.EMAIL_TO),
+    smtpEmailUser: env.SMTP_EMAIL_USER?.trim() || env.MAIL_USER?.trim(),
+    smtpEmailPass: env.SMTP_EMAIL_PASS?.trim() || env.MAIL_PASS?.trim(),
+    smtpEmailFrom:
+      env.SMTP_EMAIL_FROM?.trim() ||
+      env.EMAIL_FROM?.trim() ||
+      env.SMTP_EMAIL_USER?.trim() ||
+      env.MAIL_USER?.trim(),
+    smtpHost: env.SMTP_HOST?.trim() || "smtp.qq.com",
+    smtpPort: Number(env.SMTP_PORT?.trim() || "465"),
     twilioAccountSid: env.TWILIO_ACCOUNT_SID?.trim(),
     twilioAuthToken: env.TWILIO_AUTH_TOKEN?.trim(),
     twilioFrom: env.TWILIO_FROM?.trim(),
@@ -64,10 +73,20 @@ export function validateConfig(
 
   const emailPartiallyConfigured =
     Boolean(config.resendApiKey || config.emailFrom || config.emailTo.length) &&
-    !(config.resendApiKey && config.emailFrom && config.emailTo.length);
+    !(config.resendApiKey && config.emailFrom && config.emailTo.length) &&
+    !(config.smtpEmailUser && config.smtpEmailPass && config.emailTo.length);
   if (emailPartiallyConfigured) {
     errors.push("Email requires RESEND_API_KEY, EMAIL_FROM, and EMAIL_TO.");
   }
+
+  const smtpPartiallyConfigured =
+    Boolean(config.smtpEmailUser || config.smtpEmailPass || config.smtpEmailFrom) &&
+    !(config.smtpEmailUser && config.smtpEmailPass && config.emailTo.length);
+  if (smtpPartiallyConfigured) {
+    errors.push("SMTP email requires SMTP_EMAIL_USER, SMTP_EMAIL_PASS, and EMAIL_TO.");
+  }
+  if (!Number.isInteger(config.smtpPort) || config.smtpPort < 1 || config.smtpPort > 65535)
+    errors.push("SMTP_PORT must be an integer between 1 and 65535.");
 
   const smsPartiallyConfigured =
     Boolean(
@@ -117,6 +136,7 @@ export function validateConfig(
     !options.offline &&
     !config.githubSummaryPath &&
     !config.emailTo.length &&
+    !(config.smtpEmailUser && config.smtpEmailPass) &&
     !config.smsTo.length &&
     !config.telegramChatIds.length &&
     !config.discordWebhookUrls.length &&
