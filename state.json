@@ -3,10 +3,10 @@
   "username": "thsottiaux",
   "keyword": "reset",
   "userId": "1953337039510003712",
-  "sinceId": "2110188326422819047",
-  "lastCheckedAt": "2026-10-14T13:02:38.553Z",
-  "lastSuccessAt": "2026-10-14T13:02:38.553Z",
-  "lastRunStatus": "failed-1",
+  "sinceId": "2137338978378641753",
+  "lastCheckedAt": "2026-12-28T00:04:56.000Z",
+  "lastSuccessAt": "2026-12-28T00:04:56.000Z",
+  "lastRunStatus": "success-bootstrapped",
   "postsScanned": 423,
   "matches": [
     {
