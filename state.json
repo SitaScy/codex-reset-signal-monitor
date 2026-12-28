@@ -4,8 +4,8 @@
   "keyword": "reset",
   "userId": "1953337039510003712",
   "sinceId": "2137338978378641753",
-  "lastCheckedAt": "2026-12-28T03:06:17.413Z",
-  "lastSuccessAt": "2026-12-28T03:06:17.413Z",
+  "lastCheckedAt": "2026-12-28T03:07:19.341Z",
+  "lastSuccessAt": "2026-12-28T03:07:19.341Z",
   "lastRunStatus": "checked-0-posts",
   "postsScanned": 423,
   "matches": [
@@ -573,37 +573,7 @@
       ]
     }
   ],
-  "outbox": [
-    {
-      "key": "smtp-integration-test-20261228-b",
-      "post": {
-        "id": "smtp-integration-test-20261228-b",
-        "canonicalId": "smtp-integration-test-20261228-b",
-        "text": "SMTP integration test. Synthetic notification only.",
-        "createdAt": "2026-12-28T03:07:00.000Z",
-        "url": "https://x.com/thsottiaux/status/0",
-        "media": []
-      },
-      "events": [
-        {
-          "type": "reset",
-          "status": "announced",
-          "evidence": "SMTP integration test only",
-          "time": {
-            "kind": "unknown",
-            "start": null,
-            "end": null,
-            "evidence": "SMTP integration test only",
-            "note": "synthetic test; not a live signal"
-          }
-        }
-      ],
-      "targets": [
-        "smtp-email:b0725ae83d7346ffa3c82089"
-      ],
-      "delivered": []
-    }
-  ],
+  "outbox": [],
   "seen": {
     "2096847737153012204": "27dda8b884fcd81102e5479f4d9863b252e56b05160eab8868eed70cfc5e2cd3",
     "2097043464538264003": "a47e815d8663324f2467116b8e9700de6ee8210355bf2859ae854dabb0124504",
