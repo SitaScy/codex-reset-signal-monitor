@@ -6,7 +6,7 @@
   "sinceId": "2137338978378641753",
   "lastCheckedAt": "2026-12-28T02:20:31.980Z",
   "lastSuccessAt": "2026-12-28T02:20:31.980Z",
-  "lastRunStatus": "checked-0-posts",
+  "lastRunStatus": "failed-1",
   "postsScanned": 423,
   "matches": [
     {
@@ -573,37 +573,7 @@
       ]
     }
   ],
-  "outbox": [
-    {
-      "key": "smtp-integration-test-20261228",
-      "post": {
-        "id": "smtp-integration-test-20261228",
-        "canonicalId": "smtp-integration-test-20261228",
-        "text": "SMTP integration test. This is synthetic and does not represent a real X post.",
-        "createdAt": "2026-12-28T03:04:00.000Z",
-        "url": "https://x.com/thsottiaux/status/0",
-        "media": []
-      },
-      "events": [
-        {
-          "type": "reset",
-          "status": "announced",
-          "evidence": "SMTP integration test only",
-          "time": {
-            "kind": "unknown",
-            "start": null,
-            "end": null,
-            "evidence": "SMTP integration test only",
-            "note": "synthetic test; not a live signal"
-          }
-        }
-      ],
-      "targets": [
-        "smtp-email:b0725ae83d7346ffa3c82089"
-      ],
-      "delivered": []
-    }
-  ],
+  "outbox": [],
   "seen": {
     "2096847737153012204": "27dda8b884fcd81102e5479f4d9863b252e56b05160eab8868eed70cfc5e2cd3",
     "2097043464538264003": "a47e815d8663324f2467116b8e9700de6ee8210355bf2859ae854dabb0124504",
